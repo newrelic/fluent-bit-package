@@ -6,6 +6,10 @@ name: Publish target config
 # The target is selected per environment by a repository variable (v1 | v2), defaulting to v1 when unset:
 #   staging    -> PUBLISH_VERSION_STAGING
 #   production -> PUBLISH_VERSION_PRODUCTION
+# Production E2E endpoint: PUBLISH_PRODUCTION_ELB_MAPPED (true | false, default false).
+#   false -> tests install from the bucket URL (v2 names the infrastructure_agent_v2/ folder)
+#   true  -> tests install from https://download.newrelic.com/, whose /infrastructure_agent/ the ELB maps to v2.
+#            Set it only after the ELB points at the v2 path.
 #   v1 -> buckets nr-downloads-ohai-staging / nr-downloads-main, repository path  infrastructure_agent/
 #   v2 -> the SAME buckets, region and lock buckets as v1,        repository path  infrastructure_agent_v2/
 #
@@ -40,7 +44,7 @@ on:
         description: 'access_point_host for the publish action: staging | production (same for v1 and v2)'
         value: ${{ jobs.config.outputs.access_point_host }}
       repo_endpoint:
-        description: 'Repository endpoint the E2E tests install from (staging: bucket URL incl. the v2 folder; production: https://download.newrelic.com/, whose old path the ELB maps to v2)'
+        description: 'Repository endpoint the E2E tests install from (bucket URL incl. the v2 folder for v2; production with PUBLISH_PRODUCTION_ELB_MAPPED=true: https://download.newrelic.com/, whose old path the ELB maps to v2)'
         value: ${{ jobs.config.outputs.repo_endpoint }}
       repo_path:
         description: 'Repository folder inside the bucket: infrastructure_agent (v1) | infrastructure_agent_v2 (v2)'
@@ -73,6 +77,7 @@ jobs:
           TARGET_ENV: ${{ inputs.ENV }}
           VERSION_STAGING: ${{ vars.PUBLISH_VERSION_STAGING }}
           VERSION_PRODUCTION: ${{ vars.PUBLISH_VERSION_PRODUCTION }}
+          PRODUCTION_ELB_MAPPED: ${{ vars.PUBLISH_PRODUCTION_ELB_MAPPED }}
         run: |
           version="v1"
           case "${TARGET_ENV}" in
@@ -83,6 +88,11 @@ jobs:
           case "${version}" in
             v1|v2) ;;
             *) echo "::error::The PUBLISH_VERSION variable for ${TARGET_ENV} must be v1 or v2, got '${version}'"; exit 1 ;;
+          esac
+
+          case "${PRODUCTION_ELB_MAPPED:-false}" in
+            true|false) ;;
+            *) echo "::error::PUBLISH_PRODUCTION_ELB_MAPPED must be true or false, got '${PRODUCTION_ELB_MAPPED}'"; exit 1 ;;
           esac
 
           # v1 and v2 share buckets, region and lock buckets; only the repository folder differs
@@ -102,10 +112,15 @@ jobs:
               bucket="nr-downloads-main"
               lock_bucket="onhost-ci-lock"
               access_point_host="production"
-              # Users install through the public host (no bucket name). For calls to it the ELB maps
-              # /infrastructure_agent/ to the v2 folder, so the E2E tests keep the old path for v1 and v2
-              endpoint_host="https://download.newrelic.com"
-              public_path_is_mapped="true"
+              # Default: test the bucket directly, so v2 can be validated before the ELB switch.
+              # With PUBLISH_PRODUCTION_ELB_MAPPED=true, test through the public host users install from; the ELB
+              # maps /infrastructure_agent/ to the v2 folder, so the E2E tests keep the old path for v1 and v2.
+              endpoint_host="https://${bucket}.s3.amazonaws.com"
+              public_path_is_mapped="false"
+              if [ "${PRODUCTION_ELB_MAPPED:-false}" = "true" ]; then
+                endpoint_host="https://download.newrelic.com"
+                public_path_is_mapped="true"
+              fi
               ;;
             *)
               echo "::error::ENV must be staging or production, got '${TARGET_ENV}'"
