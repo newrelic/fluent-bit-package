@@ -247,6 +247,15 @@
       ansible.builtin.include_role:
         name: create_logging_configs
 
+    # TEMPORARY (diagnostic, do not merge): the agent started before logging.d existed on SLES 16 aarch64,
+    # so its config watcher never registered. Restart it now that the configs are in place to confirm that.
+    - name: (TEMP) Restart newrelic-infra after the logging configs are written (SLES aarch64)
+      ansible.builtin.service:
+        name: newrelic-infra
+        state: restarted
+      become: true
+      when: "tags.os_distro == 'sles' and ansible_architecture == 'aarch64'"
+
     - name: Remove previous test suite
       ansible.builtin.file:
         path: ~/test-suite
