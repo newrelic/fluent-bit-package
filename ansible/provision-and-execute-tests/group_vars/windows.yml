@@ -1,1 +1,5 @@
 ansible_shell_type: powershell
+# The win32 hosts have been losing their SSM session during long tasks ("TerminateSession: Session is not in a valid
+# state"), which fails the whole prerelease stage and skips the staging publish. Same timeout as the Linux playbooks.
+# The retry count comes from the inventory (aws_ec2.yml.dist), which sets it for every host.
+ansible_aws_ssm_timeout: 900
