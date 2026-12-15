@@ -3,3 +3,5 @@ osVersion: 15.6
 packages:
   - arch: x86_64
     ami: ami-06efc45c7e3e16e77
+  - arch: aarch64
+    ami: ami-0e759fd21fc129a0f
