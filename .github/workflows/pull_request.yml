@@ -207,7 +207,7 @@ jobs:
     # (success() only) would skip this job too, and with it every SLES-specific job in run_prerelease.yml
     # -- that workflow is only ever invoked from here, so those jobs never even get evaluated.
     if: ${{ always() && !failure() && !cancelled()
-      && (needs.setup_environment.result == 'success' || needs.setup_environment.result == 'skipped')
+      && needs.setup_environment.result == 'success'
       && (needs.upload_official_packages_to_prerelease.result == 'success' || needs.upload_official_packages_to_prerelease.result == 'skipped') }}
     uses: ./.github/workflows/run_prerelease.yml
     with:
