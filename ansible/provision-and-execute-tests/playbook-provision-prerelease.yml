@@ -1,4 +1,4 @@
-- name: (linux) (prerelease) Install CrowdStrike Falcon and NRIA from prod bucket
+- name: (linux) (prerelease) Install CrowdStrike Falcon and NRIA from the agent repository
   hosts: linux
   become: true
   gather_facts: no
@@ -6,6 +6,11 @@
   vars:
     ansible_aws_ssm_timeout: 900
     ansible_aws_ssm_retries: 10
+    # Where the infra agent is installed from: the bucket root, optionally followed by a repository
+    # folder (.../infrastructure_agent_v2/). Empty means the production bucket.
+    nria_repo_endpoint: "{{ lookup('ansible.builtin.env', 'NRIA_REPO_ENDPOINT') | default('https://nr-downloads-main.s3.amazonaws.com/', true) }}"
+    nria_repo_root: "{{ (nria_repo_endpoint | regex_search('^https?://[^/]+') | default('', true)) ~ '/' }}"
+    nria_repo_path: "{{ (nria_repo_endpoint | regex_replace('^https?://[^/]+/?', '') | trim('/')) | default('infrastructure_agent', true) }}"
   tasks:
     # Ubuntu 26.04 (resolute) uses sudo-rs, whose use_pty default breaks Ansible
     # `become` over the SSM connection (it can't tell when a sudo command finished).
@@ -74,8 +79,9 @@
 
     - name: Install newrelic-infra agent with retry
       vars:
-        repo_endpoint: "https://nr-downloads-main.s3.amazonaws.com/"
+        repo_endpoint: "{{ nria_repo_root }}"
         recipe: "newrelic-infra"
+        repo_folder: "{{ nria_repo_path }}"
         region: "{{ lookup('ansible.builtin.env', 'NEW_RELIC_REGION') }}" # US | EU | STAGING
         nr_api_key: "{{ lookup('ansible.builtin.env', 'NEW_RELIC_API_KEY') }}"
         nr_account_id: "{{ lookup('ansible.builtin.env', 'NEW_RELIC_ACCOUNT_ID') }}"
