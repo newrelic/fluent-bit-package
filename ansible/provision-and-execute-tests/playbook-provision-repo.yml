@@ -114,6 +114,12 @@
           retries: 3
           delay: 10
 
+        # Also covers a newrelic-cli release that was listed as current before its files could be
+        # downloaded ("gzip: stdin: not in gzip format"): the retry needs the files to exist by then.
+        - name: Wait before retrying the agent installation
+          ansible.builtin.pause:
+            seconds: 90
+
         - name: Retry agent installation after connection recovery
           ansible.builtin.include_role:
             name: caos.ansible_roles.newrelic_cli
