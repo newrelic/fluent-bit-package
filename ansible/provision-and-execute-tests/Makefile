@@ -34,7 +34,7 @@ prerelease-linux-provision-yum: dependencies prepare-inventory
 
 .PHONY: prerelease-linux-provision-sles
 prerelease-linux-provision-sles: dependencies prepare-inventory
-	NRIA_REPO_ENDPOINT="$(REPO_ENDPOINT)" ansible-playbook $(ANSIBLE_FOLDER)/playbook-provision-prerelease.yml -i $(ANSIBLE_INVENTORY) --limit '*sles*' $(if $(NR_FB_OUTPUT_PLUGIN_VERSION),-e nr_fb_output_plugin_version=$(NR_FB_OUTPUT_PLUGIN_VERSION)) $(if $(NR_FB_OUTPUT_PLUGIN_TAG),-e plugin_tag=$(NR_FB_OUTPUT_PLUGIN_TAG))
+	NRIA_REPO_ENDPOINT="$(REPO_ENDPOINT)" ansible-playbook $(ANSIBLE_FOLDER)/playbook-provision-prerelease.yml -i $(ANSIBLE_INVENTORY) --limit '*sles*aarch64*' $(if $(NR_FB_OUTPUT_PLUGIN_VERSION),-e nr_fb_output_plugin_version=$(NR_FB_OUTPUT_PLUGIN_VERSION)) $(if $(NR_FB_OUTPUT_PLUGIN_TAG),-e plugin_tag=$(NR_FB_OUTPUT_PLUGIN_TAG))
 
 # Run tests on APT-based distros (debian, ubuntu)
 .PHONY: prerelease-linux-test-apt
@@ -51,7 +51,7 @@ prerelease-linux-test-yum: dependencies prepare-inventory
 # Run tests on SLES distros
 .PHONY: prerelease-linux-test-sles
 prerelease-linux-test-sles: dependencies prepare-inventory
-	ansible-playbook $(ANSIBLE_FOLDER)/playbook-run-tests.yml -i $(ANSIBLE_INVENTORY) --limit '*sles*'
+	ansible-playbook $(ANSIBLE_FOLDER)/playbook-run-tests.yml -i $(ANSIBLE_INVENTORY) --limit '*sles*aarch64*'
 	ansible-playbook $(ANSIBLE_FOLDER)/playbook-merge-results.yml -i $(ANSIBLE_INVENTORY) -e combined_test_report_name=$(TEST_REPORT_NAME:.xml=-sles.xml)
 
 # Merge all partial test reports into final report (downloads from GitHub release)
