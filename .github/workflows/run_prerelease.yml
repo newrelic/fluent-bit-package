@@ -26,6 +26,11 @@ on:
         required: false
         default: staging
         type: string  # To be able to launch it from the Actions UI, on-demand
+      repo_endpoint:
+        description: Repository the infra agent is installed from, e.g. https://nr-downloads-ohai-staging.s3.amazonaws.com/ (empty = production)
+        required: false
+        default: ''
+        type: string
       pre_release_name:
         description: Pre-release name
         required: true
@@ -88,6 +93,11 @@ on:
         required: false
         default: production
         type: string  # To be able to launch it from the Actions UI, on-demand
+      repo_endpoint:
+        description: Repository the infra agent is installed from, e.g. https://nr-downloads-ohai-staging.s3.amazonaws.com/ (empty = production)
+        required: false
+        default: ''
+        type: string
       pre_release_name:
         description: Pre-release name
         required: true
@@ -229,7 +239,7 @@ jobs:
       && inputs.apt_matrix != '[]' }}
     uses: ./.github/workflows/run_task.yml
     with:
-      container_make_target: "ansible/provision-and-execute-tests/${{ inputs.infra_agent_env }}-linux-provision-apt PRE_RELEASE_NAME=${{ inputs.gh_release_name }} NR_FB_OUTPUT_PLUGIN_VERSION=${{ inputs.nr_fb_output_plugin_version }} NR_FB_OUTPUT_PLUGIN_TAG=${{ inputs.nr_fb_output_plugin_tag }}"
+      container_make_target: "ansible/provision-and-execute-tests/${{ inputs.infra_agent_env }}-linux-provision-apt PRE_RELEASE_NAME=${{ inputs.gh_release_name }} REPO_ENDPOINT=${{ inputs.repo_endpoint }} NR_FB_OUTPUT_PLUGIN_VERSION=${{ inputs.nr_fb_output_plugin_version }} NR_FB_OUTPUT_PLUGIN_TAG=${{ inputs.nr_fb_output_plugin_tag }}"
     secrets: inherit
 
   provision_linux_yum:
@@ -240,7 +250,7 @@ jobs:
       && inputs.yum_matrix != '[]' }}
     uses: ./.github/workflows/run_task.yml
     with:
-      container_make_target: "ansible/provision-and-execute-tests/${{ inputs.infra_agent_env }}-linux-provision-yum PRE_RELEASE_NAME=${{ inputs.gh_release_name }} NR_FB_OUTPUT_PLUGIN_VERSION=${{ inputs.nr_fb_output_plugin_version }} NR_FB_OUTPUT_PLUGIN_TAG=${{ inputs.nr_fb_output_plugin_tag }}"
+      container_make_target: "ansible/provision-and-execute-tests/${{ inputs.infra_agent_env }}-linux-provision-yum PRE_RELEASE_NAME=${{ inputs.gh_release_name }} REPO_ENDPOINT=${{ inputs.repo_endpoint }} NR_FB_OUTPUT_PLUGIN_VERSION=${{ inputs.nr_fb_output_plugin_version }} NR_FB_OUTPUT_PLUGIN_TAG=${{ inputs.nr_fb_output_plugin_tag }}"
     secrets: inherit
 
   provision_linux_sles:
@@ -252,7 +262,7 @@ jobs:
       && inputs.sles_matrix != '[]' }}
     uses: ./.github/workflows/run_task.yml
     with:
-      container_make_target: "ansible/provision-and-execute-tests/${{ inputs.infra_agent_env }}-linux-provision-sles PRE_RELEASE_NAME=${{ inputs.gh_release_name }} NR_FB_OUTPUT_PLUGIN_VERSION=${{ inputs.nr_fb_output_plugin_version }} NR_FB_OUTPUT_PLUGIN_TAG=${{ inputs.nr_fb_output_plugin_tag }}"
+      container_make_target: "ansible/provision-and-execute-tests/${{ inputs.infra_agent_env }}-linux-provision-sles PRE_RELEASE_NAME=${{ inputs.gh_release_name }} REPO_ENDPOINT=${{ inputs.repo_endpoint }} NR_FB_OUTPUT_PLUGIN_VERSION=${{ inputs.nr_fb_output_plugin_version }} NR_FB_OUTPUT_PLUGIN_TAG=${{ inputs.nr_fb_output_plugin_tag }}"
     secrets: inherit
 
   # Parallel test execution by OS family - each depends on its respective provision job
