@@ -1,0 +1,25 @@
+name: 'Security Scans'
+
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Every day at 12:00 AM IST (6:30 PM UTC)
+    - cron: "30 18 * * *"
+
+permissions: {}
+
+jobs:
+  scan-source:
+    name: 'Scan Source'
+    # Fork PRs get a read-only token and cannot upload SARIF
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: nr-compliancebot/.github/.github/workflows/org-level-directory-scan.yml@3af6b2dc058d15a62184a99810f4d972b1fef2a9 # proposed directory scan, not yet in newrelic/.github
+    with:
+      scan-name: source
+    secrets:
+      TEAM_SLACK_WEBHOOK_URL: ${{ secrets.TEAM_SLACK_WEBHOOK_URL }}
